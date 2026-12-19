@@ -1,0 +1,21 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+
+# env (solo se versiona .env.example)
+.env*
+!.env.example
+
+# base de datos local y evidencias
+prisma/*.db*
+uploads/
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
