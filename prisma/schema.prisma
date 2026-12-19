@@ -53,3 +53,61 @@ model CourseProgress {
   id             String       @id @default(cuid())
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  courseId       String
+  course         Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  passed         Boolean      @default(false)
+  passedAt       DateTime?
+
+  @@unique([organizationId, courseId])
+}
+
+model Donor {
+  id               String     @id @default(cuid())
+  alias            String
+  kycVerified      Boolean    @default(false)
+  stellarPublicKey String?
+  donations        Donation[]
+}
+
+model Campaign {
+  id               String       @id @default(cuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id])
+  title            String
+  description      String
+  goalCop          Int
+  escrowContractId String?
+  status           String       @default("draft") // draft | active | completed
+  createdAt        DateTime     @default(now())
+  milestones       Milestone[]
+  donations        Donation[]
+}
+
+model Milestone {
+  id            String   @id @default(cuid())
+  campaignId    String
+  campaign      Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  order         Int
+  title         String
+  description   String
+  amountCop     Int
+  status        String   @default("pending") // pending | submitted | approved | released | rejected
+  evidencePath  String?
+  evidenceHash  String?
+  evidenceNote  String?
+  approveTxHash String?
+  releaseTxHash String?
+}
+
+model Donation {
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id])
+  donorId    String? // null = aporte de la fundación
+  donor      Donor?   @relation(fields: [donorId], references: [id])
+  amountCop  Int
+  amountUsdc String // decimal como texto, ej. "290.2200000"
+  trm        Float
+  txHash     String?
+  createdAt  DateTime @default(now())
+}
