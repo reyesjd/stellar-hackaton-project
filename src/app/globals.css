@@ -1,6 +1,132 @@
 @import "tailwindcss";
 
+/* Tokens Renova v2: crema + índigo, Montserrat (ver docs/02-construction/UX-rediseno/design.md).
+   Se redefinen las escalas emerald/amber/stone/red y white para que las páginas existentes
+   hereden la paleta sin reescribirse. "emerald" ahora es ÍNDIGO (acento de marca);
+   los estados "pagado" usan --color-reciclaje (verde explícito). */
+@theme {
+  --font-sans: var(--f-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--f-body), ui-sans-serif, system-ui, sans-serif;
+
+  --color-tinta: #211019;
+  --color-crema: #f3eee5;
+  --color-crema-claro: #fbf8f2;
+  --color-indigo-marca: #3b1db8;
+  --color-caribe: #3b1db8; /* alias heredado: acento de marca / fondos protegidos */
+  --color-espuma: #f3eee5; /* alias heredado: fondo de página */
+  --color-mango: #e8a317;
+  --color-reciclaje: #2a6f2d;
+  --color-bugambilia: #b0213a;
+  --color-suave: #5a4a52;
+
+  --color-white: #fffcf6;
+
+  --color-emerald-50: #ece8f8;
+  --color-emerald-100: #d9d1f2;
+  --color-emerald-600: #3b1db8;
+  --color-emerald-700: #3b1db8;
+  --color-emerald-800: #2a1480;
+  --color-amber-50: #f9ebc6;
+  --color-amber-100: #f3dc9c;
+  --color-amber-300: #d9a93a;
+  --color-amber-600: #8a5200;
+  --color-amber-800: #5e3700;
+  --color-stone-100: #ebe5d9;
+  --color-stone-200: #e0d8c9;
+  --color-stone-300: #cfc5b3;
+  --color-stone-500: #655660;
+  --color-stone-600: #5a4a52;
+  --color-stone-700: #3d2c35;
+  --color-stone-800: #211019;
+  --color-red-600: #b0213a;
+  --color-red-700: #951b30;
+}
+
 body {
-  background: #fdfaf3;
-  color: #292524;
+  background: var(--color-crema);
+  color: var(--color-tinta);
+  line-height: 1.6;
+  font-size: 1.0625rem;
+  font-weight: 450;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-indigo-marca);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--color-crema);
+}
+
+/* Titular con bloque de color que sigue cada línea */
+.highlight {
+  background: var(--color-indigo-marca);
+  color: var(--color-white);
+  padding: 0.02em 0.28em;
+  border-radius: 0.32em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.highlight-soft { /* variante clara: texto tinta sobre crema más oscuro (AA) */
+  background: #e4dccb;
+  color: var(--color-tinta);
+  padding: 0.02em 0.28em;
+  border-radius: 0.32em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Titular gigante del inicio */
+.display-xl {
+  font-size: clamp(2.5rem, 9vw + 0.5rem, 7rem);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.spinner {
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 999px;
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  display: inline-block;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 3s; }
+}
+
+/* Botones: píldora, objetivo táctil >= 44px */
+.btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.5rem 1.5rem;
+  font-weight: 600;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+.btn:disabled { opacity: 0.7; cursor: progress; }
+.btn-primary { background: var(--color-indigo-marca); color: var(--color-white); }
+.btn-primary:hover:not(:disabled) { background: #2a1480; }
+.btn-secondary { background: transparent; color: var(--color-tinta); border-color: var(--color-tinta); }
+.btn-secondary:hover:not(:disabled) { background: var(--color-tinta); color: var(--color-white); }
+.btn-dark { background: var(--color-tinta); color: var(--color-white); }
+.btn-dark:hover:not(:disabled) { background: #3d2c35; }
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
 }

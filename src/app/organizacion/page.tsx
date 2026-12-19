@@ -1,35 +1,43 @@
 import Link from "next/link";
-import SealBadge from "@/components/SealBadge";
 import { getDemoOrg, getOrgCourseProgress } from "@/lib/courses";
+
+const OUTLINE = "btn !border-caribe bg-white !text-emerald-700";
 
 export default async function Page() {
   const org = await getDemoOrg();
   const p = (await getOrgCourseProgress()).find((o) => o.id === org.id)!;
+  const allDone = p.passed === p.total;
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-emerald-800">{org.name}</h1>
-      <section className="space-y-3 rounded-xl border border-amber-100 bg-white p-5 shadow-sm">
-        <h2 className="font-semibold text-stone-800">Progreso de cursos</h2>
-        <p className="text-sm text-stone-600">{p.passed}/{p.total} módulos aprobados</p>
-        <progress className="h-2 w-full accent-emerald-600" value={p.passed} max={p.total} />
+    <div className="max-w-2xl space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold">{org.name}</h1>
+        <p className="mt-1 text-suave">Este es tu espacio. Aquí te capacitas, recibes el Sello Renova y pides apoyo con tus campañas.</p>
+      </div>
+
+      <section className="space-y-3 rounded-2xl border-2 border-mango bg-amber-50 p-5" aria-labelledby="ahora">
+        <h2 id="ahora" className="text-2xl font-bold">
+          {org.sealTxHash ? "Ya puedes pedir apoyo" : allDone ? "Esperando el sello de la fundación" : "Tu siguiente paso: completar los cursos"}
+        </h2>
+        <p>
+          {org.sealTxHash
+            ? "Tienes el Sello Renova. Crea una campaña para contar qué necesitas y en qué lo vas a gastar."
+            : allDone
+              ? "Aprobaste todos los cursos. La fundación revisará tu avance y te entregará el Sello Renova. No tienes que hacer nada más por ahora."
+              : `Aprobaste ${p.passed} de ${p.total} cursos. Con los ${p.total} cursos aprobados la fundación te entrega el Sello Renova, que te permite crear campañas.`}
+        </p>
+        <progress className="h-3 w-full accent-emerald-600" value={p.passed} max={p.total} aria-label={`${p.passed} de ${p.total} cursos aprobados`} />
         {org.sealTxHash ? (
-          <p className="text-sm text-emerald-700">
-            Sello Renova otorgado:{" "}
-            <Link href="/organizacion/campanas/nueva" className="underline">ya puedes crear campañas.</Link>
-          </p>
-        ) : p.passed === p.total ? (
-          <p className="text-sm text-emerald-700">¡Completaste los módulos! La fundación revisará tu avance y te otorgará el Sello Renova.</p>
+          <Link href="/organizacion/campanas/nueva" className="btn btn-primary">Crear una campaña</Link>
         ) : (
-          <p className="text-sm text-amber-700">Completa los 3 módulos para obtener el Sello Renova.</p>
+          <Link href="/organizacion/cursos" className={allDone ? OUTLINE : "btn btn-primary"}>{allDone ? "Repasar los cursos" : "Ir a mis cursos"}</Link>
         )}
-        <Link href="/organizacion/cursos" className="inline-block rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
-          Ir a los cursos
-        </Link>
       </section>
-      {org.sealTxHash && <SealBadge granted txHash={org.sealTxHash} publicKey={org.stellarPublicKey} />}
-      <Link href="/organizacion/campanas" className="inline-block text-sm font-medium text-emerald-700 hover:underline">
-        Mis campañas
-      </Link>
+
+      {org.sealTxHash && (
+        <p className="font-bold">{"\u2713"} Sello Renova otorgado. <Link href="/cuenta" className="text-emerald-700 underline">Ver en mi cuenta</Link></p>
+      )}
+
+      <p><Link href="/organizacion/campanas" className="font-bold text-emerald-700 underline">Ver mis campañas</Link></p>
     </div>
   );
 }

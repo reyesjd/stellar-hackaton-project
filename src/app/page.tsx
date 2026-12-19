@@ -1,40 +1,45 @@
-import Link from "next/link";
 import { getRole } from "@/lib/role";
+import RoleCards from "./RoleCards";
 
 const STEPS = [
-  ["Fortalecimiento", "La organización completa cursos de marketing, formulación de proyectos y contabilidad."],
-  ["Habilitación", "La fundación otorga el Sello Renova, una credencial verificable en la blockchain."],
-  ["Campaña", "La organización crea su campaña con hitos de pago y un escrow que protege los fondos."],
-  ["Donación protegida", "Los donantes aportan en pesos; los fondos quedan en el escrow, no en manos de nadie."],
-  ["Evidencia y liberación", "Al aprobarse la evidencia de cada hito, se liberan los fondos y todo queda público."],
+  ["Aprender", "La organización hace tres cursos cortos: mercadeo, cómo formular un proyecto y contabilidad básica."],
+  ["Recibir el Sello Renova", "La fundación revisa los cursos y entrega el sello: una constancia que cualquier persona puede verificar."],
+  ["Crear la campaña", "La organización cuenta cuánto necesita y en qué lo va a gastar, dividido en pasos llamados hitos."],
+  ["Recibir donaciones", "Los donantes aportan en pesos. El dinero queda en custodia: nadie puede usarlo todavía."],
+  ["Mostrar evidencia y recibir el pago", "Al cumplir cada hito, la organización sube fotos o facturas. Si la fundación las aprueba, se libera el pago de ese hito y todo queda público."],
 ];
 
 export default async function Home() {
   const role = await getRole();
   return (
-    <div className="space-y-10">
-      <section className="space-y-4">
-        <h1 className="text-4xl font-bold text-emerald-800">Donaciones que llegan a donde deben</h1>
-        <p className="max-w-2xl text-lg text-stone-600">
-          Renova fortalece a organizaciones comunitarias, las certifica y protege cada aporte con hitos
-          verificables en Stellar.
+    <div className="space-y-20">
+      <section className="space-y-8">
+        <p className="text-sm font-semibold text-suave">Reciclando Sonrisas | Programa Renova</p>
+        <h1 className="display-xl max-w-5xl">
+          De aprender a <span className="highlight">recibir apoyo,</span> con cada peso a la vista
+        </h1>
+        <p className="max-w-2xl text-lg font-medium leading-relaxed text-suave md:text-xl">
+          Renova acompaña a grupos comunitarios desde sus primeros cursos hasta recibir donaciones. El dinero queda protegido y solo se libera cuando la fundación aprueba la evidencia de cada paso. Así, todos pueden ver en qué se usó.
         </p>
-        <Link
-          href={`/${role}`}
-          className="inline-block rounded-lg bg-emerald-600 px-5 py-2.5 font-medium text-white hover:bg-emerald-700"
-        >
-          Empezar
-        </Link>
       </section>
-      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {STEPS.map(([title, text], i) => (
-          <li key={title} className="rounded-xl border border-amber-100 bg-white p-5 shadow-sm">
-            <span className="text-sm font-semibold text-amber-600">Paso {i + 1}</span>
-            <h2 className="mt-1 font-semibold text-stone-800">{title}</h2>
-            <p className="mt-1 text-sm text-stone-600">{text}</p>
-          </li>
-        ))}
-      </ol>
+      <section aria-labelledby="quien" className="space-y-5">
+        <h2 id="quien" className="text-3xl md:text-4xl">¿Cuál es tu papel? Empieza por aquí</h2>
+        <RoleCards role={role} />
+      </section>
+      <section aria-labelledby="pasos" className="space-y-5">
+        <h2 id="pasos" className="text-3xl md:text-4xl">Así funciona, en 5 pasos</h2>
+        <ol className="max-w-3xl space-y-3">
+          {STEPS.map(([title, text], i) => (
+            <li key={title} className="flex gap-4 rounded-3xl border border-stone-300 bg-crema-claro p-5">
+              <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-caribe text-lg font-bold text-white">{i + 1}</span>
+              <div>
+                <h3 className="text-lg font-semibold tracking-normal">{title}</h3>
+                <p className="text-suave">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }

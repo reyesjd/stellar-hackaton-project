@@ -95,6 +95,7 @@ model Milestone {
   evidencePath  String?
   evidenceHash  String?
   evidenceNote  String?
+  rejectionReason String? // motivo escrito por la fundación al rechazar
   approveTxHash String?
   releaseTxHash String?
 }

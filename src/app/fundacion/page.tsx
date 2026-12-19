@@ -1,42 +1,44 @@
 import Link from "next/link";
-import { db, getOrgCourseProgress } from "@/lib/courses";
+import { getOrgCourseProgress } from "@/lib/courses";
 
 export default async function Page() {
   const rows = await getOrgCourseProgress();
-  const seals = new Map((await db.organization.findMany({ select: { id: true, sealTxHash: true } })).map((o) => [o.id, o.sealTxHash]));
+  const ready = rows.filter((r) => !r.sealGrantedAt && r.passed === r.total);
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold text-emerald-800">Fundación</h1>
-      <p className="flex gap-4 text-sm font-medium text-emerald-700">
-        <Link href="/fundacion/sello" className="hover:underline">Gestionar sello</Link>
-        <Link href="/fundacion/campanas" className="hover:underline">Revisar campañas</Link>
-      </p>
-      <table className="w-full rounded-xl border border-amber-100 bg-white text-left text-sm shadow-sm">
-        <thead className="text-stone-500">
-          <tr>
-            <th className="p-3">Organización</th>
-            <th className="p-3">Cursos aprobados</th>
-            <th className="p-3">Último aprobado</th>
-            <th className="p-3">Sello</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="max-w-3xl space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold">Panel de la fundación</h1>
+        <p className="mt-1 text-suave">Aquí ves el avance de cada organización, entregas el Sello Renova y revisas la evidencia de las campañas.</p>
+      </div>
+      <section className="space-y-3 rounded-2xl border-2 border-mango bg-amber-50 p-5" aria-labelledby="ahora">
+        <h2 id="ahora" className="text-2xl font-bold">
+          {ready.length ? `${ready.length} organización(es) lista(s) para recibir el sello` : "No hay sellos pendientes"}
+        </h2>
+        <p>{ready.length ? ready.map((r) => r.name).join(", ") : "Cuando una organización apruebe todos los cursos, aparecerá aquí."}</p>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/fundacion/sello" className={`btn ${ready.length ? "btn-primary" : "!border-caribe bg-white !text-emerald-700"}`}>Entregar sellos</Link>
+          <Link href="/fundacion/campanas" className={`btn ${ready.length ? "!border-caribe bg-white !text-emerald-700" : "btn-primary"}`}>Revisar evidencias de campañas</Link>
+        </div>
+      </section>
+      <section aria-labelledby="avance" className="space-y-3">
+        <h2 id="avance" className="text-2xl font-bold">Avance de las organizaciones</h2>
+        {rows.length === 0 && <p className="rounded-2xl border-2 border-mango bg-amber-50 p-4 font-bold">Aún no hay organizaciones registradas.</p>}
+        <ul className="space-y-3">
           {rows.map((r) => (
-            <tr key={r.id} className="border-t border-amber-100">
-              <td className="p-3 font-medium text-stone-800">{r.name}</td>
-              <td className="p-3">{r.passed}/{r.total}</td>
-              <td className="p-3">{r.lastPassedAt?.toLocaleDateString("es-CO") ?? "—"}</td>
-              <td className="p-3">
-                {r.sealGrantedAt ? (
-                  seals.get(r.id) ? <a className="underline" href={`https://stellar.expert/explorer/testnet/tx/${seals.get(r.id)}`} target="_blank" rel="noreferrer">Otorgado</a> : "Otorgado"
-                ) : r.passed === r.total ? (
-                  <Link className="underline" href="/fundacion/sello">Otorgar sello</Link>
-                ) : "—"}
-              </td>
-            </tr>
+            <li key={r.id} className="rounded-2xl border-2 border-stone-300 bg-white p-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <h3 className="text-lg font-bold">{r.name}</h3>
+                <span className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${r.sealGrantedAt ? "bg-reciclaje text-white" : r.passed === r.total ? "bg-mango text-tinta" : "bg-stone-300 text-tinta"}`}>
+                  {r.sealGrantedAt ? "\u2713 Sello otorgado" : r.passed === r.total ? "Lista para el sello" : `Faltan ${r.total - r.passed} curso(s)`}
+                </span>
+              </div>
+              <p className="text-suave">
+                {r.passed} de {r.total} cursos aprobados. Último curso aprobado: {r.lastPassedAt?.toLocaleDateString("es-CO") ?? "ninguno todavía"}.
+              </p>
+            </li>
           ))}
-        </tbody>
-      </table>
+        </ul>
+      </section>
     </div>
   );
 }
