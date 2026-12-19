@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Organization {
+  id              String           @id @default(cuid())
+  name            String
+  description     String
+  stellarPublicKey String          @default("")
+  sealTxHash      String?
+  sealGrantedAt   DateTime?
+  createdAt       DateTime         @default(now())
+  progress        CourseProgress[]
+  campaigns       Campaign[]
+}
+
+model Course {
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  title       String
+  description String
+  order       Int
+  lessons     Lesson[]
+  questions   QuizQuestion[]
+  progress    CourseProgress[]
+}
+
+model Lesson {
+  id       String  @id @default(cuid())
+  courseId String
+  course   Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title    String
+  content  String
+  videoUrl String?
+  order    Int
+}
+
+model QuizQuestion {
+  id           String @id @default(cuid())
+  courseId     String
+  course       Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  question     String
+  options      String // JSON string: string[]
+  correctIndex Int
+}
+
+model CourseProgress {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
