@@ -62,3 +62,67 @@ async function submit(kp: Keypair, op: ReturnType<typeof Operation.setOptions>) 
   const acc = await horizon.loadAccount(kp.publicKey());
   const tx = new TransactionBuilder(acc, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET })
     .addOperation(op)
+    .setTimeout(60)
+    .build();
+  tx.sign(kp);
+  return horizon.submitTransaction(tx);
+}
+
+async function trustline(name: string, kp: Keypair, asset: Asset) {
+  const label = `${name}: trustline ${asset.code}`;
+  try {
+    await submit(kp, Operation.changeTrust({ asset }));
+    log(true, label);
+  } catch (e: unknown) {
+    const codes = (e as { response?: { data?: { extras?: { result_codes?: unknown } } } }).response?.data?.extras
+      ?.result_codes;
+    log(false, `${label} ${codes ? JSON.stringify(codes) : (e as Error).message}`);
+  }
+}
+
+async function main() {
+  const foundation = keypair("FOUNDATION");
+  const org = keypair("ORG");
+  const donor = keypair("DONOR");
+  Object.assign(env, {
+    USDC_ISSUER: usdcIssuer,
+    STELLAR_NETWORK: "testnet",
+    HORIZON_URL: env.HORIZON_URL || HORIZON_URL,
+  });
+  save(); // guarda claves antes de tocar la red para no perderlas
+
+  for (const [n, kp] of [["FOUNDATION", foundation], ["ORG", org], ["DONOR", donor]] as const) await fund(n, kp);
+
+  // Flags del emisor RENOVA (se activan una sola vez).
+  const wanted = { auth_required: true, auth_revocable: true, auth_clawback_enabled: true };
+  try {
+    const f = (await horizon.loadAccount(foundation.publicKey())).flags;
+    if (f.auth_required && f.auth_revocable && f.auth_clawback_enabled) {
+      log(true, "FOUNDATION: flags ya activos");
+    } else {
+      await submit(
+        foundation,
+        Operation.setOptions({ setFlags: AuthRequiredFlag | AuthRevocableFlag | AuthClawbackEnabledFlag }),
+      );
+      log(true, `FOUNDATION: flags ${Object.keys(wanted).join(", ")}`);
+    }
+  } catch (e) {
+    log(false, `FOUNDATION: flags ${(e as Error).message}`);
+  }
+
+  const usdc = new Asset("USDC", usdcIssuer);
+  const renova = new Asset("RENOVA", foundation.publicKey());
+  await trustline("ORG", org, usdc);
+  await trustline("DONOR", donor, usdc);
+  await trustline("ORG", org, renova);
+
+  console.log("\nCuentas (testnet):");
+  for (const [n, kp] of [["FOUNDATION", foundation], ["ORG", org], ["DONOR", donor]] as const)
+    console.log(`  ${n}: ${kp.publicKey()}\n    ${link(kp.publicKey())}`);
+  console.log(`\nClaves secretas guardadas en ${ENV_FILE} (no se imprimen). USDC de prueba: https://faucet.circle.com`);
+}
+
+main().catch((e) => {
+  console.error("Error:", (e as Error).message);
+  process.exit(1);
+});
